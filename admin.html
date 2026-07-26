@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — CampusConnect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin">
+
+<nav class="topnav">
+  <div class="container">
+    <a href="index.html" class="brand"><span class="mark">CC</span>CampusConnect</a>
+    <div class="navlinks" id="navLinks">
+      <a href="index.html">Dashboard</a>
+      <a href="profiles.html">Seniors</a>
+      <a href="resumes.html">Resumes</a>
+      <a href="experiences.html">Experiences</a>
+      <a href="companies.html">Companies</a>
+      <a href="resources.html">Resources</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">☾</button>
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<div class="shell">
+  <aside class="sidebar" id="adminSidebar">
+    <div class="group-label">Moderation</div>
+    <a href="#" class="active" onclick="ccAdminTab(event,'users')">Approve users</a>
+    <a href="#" onclick="ccAdminTab(event,'resumes')">Approve resumes</a>
+    <a href="#" onclick="ccAdminTab(event,'spam')">Delete spam</a>
+    <div class="group-label">Manage</div>
+    <a href="#" onclick="ccAdminTab(event,'companies')">Companies</a>
+    <a href="#" onclick="ccAdminTab(event,'resources')">Resources</a>
+    <a href="#" onclick="ccAdminTab(event,'experiences')">Interview experiences</a>
+    <div class="group-label">Insights</div>
+    <a href="#" onclick="ccAdminTab(event,'analytics')">Analytics</a>
+  </aside>
+
+  <div class="main-pane">
+    <div class="container">
+      <span class="eyebrow" id="adminEyebrow">Moderation</span>
+      <h1 style="margin:8px 0 22px; font-size:1.7rem;" id="adminTitle">Approve pending users</h1>
+      <div id="adminContent"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const pendingUsers = [
+    { name:"Vikram Shetty", email:"vikram.s@college.edu", role:"Senior", status:"pending" },
+    { name:"Neha Joshi", email:"neha.j@college.edu", role:"Student", status:"pending" },
+    { name:"Arjun Mehta", email:"arjun.m@college.edu", role:"Senior", status:"approved" },
+  ];
+  const pendingResumes = [
+    { name:"Sanjay Rao", company:"Amazon", status:"approved" },
+    { name:"Priya Nair", company:"Adobe", status:"pending" },
+    { name:"Unknown submission", company:"—", status:"flagged" },
+  ];
+  const spamQueue = [
+    { item:"Resource: 'Free LeetCode Premium hack'", reason:"Suspicious external link", status:"flagged" },
+    { item:"Comment on Amazon experience", reason:"Off-topic promotional content", status:"flagged" },
+  ];
+
+  function pill(status){
+    const map = { approved:'status-approved', pending:'status-pending', flagged:'status-flagged' };
+    return `<span class="status-pill ${map[status]}">${status}</span>`;
+  }
+
+  const tabs = {
+    users: {
+      title:"Approve pending users", eyebrow:"Moderation",
+      render: () => `
+        <table class="ledger">
+          <thead><tr><th>Name</th><th>Email</th><th>Requested role</th><th>Status</th><th></th></tr></thead>
+          <tbody>${pendingUsers.map(u => `
+            <tr><td>${u.name}</td><td class="mono">${u.email}</td><td>${u.role}</td><td>${pill(u.status)}</td>
+            <td style="text-align:right;"><button class="btn btn-primary btn-sm">Approve</button> <button class="btn btn-ghost btn-sm">Reject</button></td></tr>
+          `).join('')}</tbody>
+        </table>`
+    },
+    resumes: {
+      title:"Approve submitted resumes", eyebrow:"Moderation",
+      render: () => `
+        <table class="ledger">
+          <thead><tr><th>Student</th><th>Company</th><th>Status</th><th></th></tr></thead>
+          <tbody>${pendingResumes.map(r => `
+            <tr><td>${r.name}</td><td>${r.company}</td><td>${pill(r.status)}</td>
+            <td style="text-align:right;"><button class="btn btn-primary btn-sm">Approve</button> <button class="btn btn-ghost btn-sm">Reject</button></td></tr>
+          `).join('')}</tbody>
+        </table>`
+    },
+    spam: {
+      title:"Flagged content queue", eyebrow:"Moderation",
+      render: () => `
+        <table class="ledger">
+          <thead><tr><th>Item</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+          <tbody>${spamQueue.map(x => `
+            <tr><td>${x.item}</td><td style="color:var(--text-soft);">${x.reason}</td><td>${pill(x.status)}</td>
+            <td style="text-align:right;"><button class="btn btn-ghost btn-sm">Dismiss</button> <button class="btn btn-primary btn-sm" style="background:var(--maroon); color:#fff;">Delete</button></td></tr>
+          `).join('')}</tbody>
+        </table>`
+    },
+    companies: {
+      title:"Manage companies", eyebrow:"Manage",
+      render: () => `
+        <table class="ledger">
+          <thead><tr><th>Company</th><th>Students</th><th>Difficulty</th><th></th></tr></thead>
+          <tbody>${CC_DATA.companies.map(c => `
+            <tr><td>${c.name}</td><td class="mono">${c.students}</td><td>${c.difficulty}</td>
+            <td style="text-align:right;"><button class="btn btn-ghost btn-sm">Edit</button></td></tr>
+          `).join('')}</tbody>
+        </table>`
+    },
+    resources: {
+      title:"Manage resources", eyebrow:"Manage",
+      render: () => `
+        <table class="ledger">
+          <thead><tr><th>Title</th><th>Type</th><th>Company</th><th></th></tr></thead>
+          <tbody>${CC_DATA.resources.map(r => `
+            <tr><td>${r.title}</td><td>${r.type}</td><td>${r.company}</td>
+            <td style="text-align:right;"><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-ghost btn-sm">Remove</button></td></tr>
+          `).join('')}</tbody>
+        </table>`
+    },
+    experiences: {
+      title:"Manage interview experiences", eyebrow:"Manage",
+      render: () => `
+        <table class="ledger">
+          <thead><tr><th>Company</th><th>Role</th><th>Difficulty</th><th></th></tr></thead>
+          <tbody>${CC_DATA.experiences.map(e => `
+            <tr><td>${e.company}</td><td>${e.role}</td><td>${e.difficulty}</td>
+            <td style="text-align:right;"><button class="btn btn-ghost btn-sm">Edit</button> <button class="btn btn-ghost btn-sm">Remove</button></td></tr>
+          `).join('')}</tbody>
+        </table>`
+    },
+    analytics: {
+      title:"Platform analytics", eyebrow:"Insights",
+      render: () => `
+        <div class="stat-grid" style="margin-bottom:26px;">
+          <div class="hero-stat-card"><div class="num mono" style="font-size:1.6rem; color:var(--gold);">${CC_DATA.stats.placed}</div><div class="label">Students placed</div></div>
+          <div class="hero-stat-card"><div class="num mono" style="font-size:1.6rem; color:var(--gold);">${CC_DATA.stats.companies}</div><div class="label">Companies</div></div>
+          <div class="hero-stat-card"><div class="num mono" style="font-size:1.6rem; color:var(--gold);">${CC_DATA.resources.length}</div><div class="label">Resources shared</div></div>
+          <div class="hero-stat-card"><div class="num mono" style="font-size:1.6rem; color:var(--gold);">${CC_DATA.experiences.length}</div><div class="label">Experiences logged</div></div>
+        </div>
+        <p style="color:var(--text-soft); font-size:.9rem;">In the full build, this panel charts placement trends over time with Recharts, backed by aggregation queries on the <code>users</code>, <code>resumes</code>, and <code>experiences</code> collections.</p>`
+    }
+  };
+
+  function ccAdminTab(evt, key){
+    evt.preventDefault();
+    document.querySelectorAll('#adminSidebar a').forEach(a => a.classList.remove('active'));
+    evt.currentTarget.classList.add('active');
+    const t = tabs[key];
+    document.getElementById('adminEyebrow').textContent = t.eyebrow;
+    document.getElementById('adminTitle').textContent = t.title;
+    document.getElementById('adminContent').innerHTML = t.render();
+  }
+
+  document.getElementById('adminContent').innerHTML = tabs.users.render();
+</script>
+</body>
+</html>

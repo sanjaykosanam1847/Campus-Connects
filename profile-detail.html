@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senior Profile — CampusConnect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="profile-detail">
+
+<nav class="topnav">
+  <div class="container">
+    <a href="index.html" class="brand"><span class="mark">CC</span>CampusConnect</a>
+    <div class="navlinks" id="navLinks">
+      <a href="index.html">Dashboard</a>
+      <a href="profiles.html">Seniors</a>
+      <a href="resumes.html">Resumes</a>
+      <a href="experiences.html">Experiences</a>
+      <a href="companies.html">Companies</a>
+      <a href="resources.html">Resources</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">☾</button>
+      <a href="auth.html" class="btn btn-primary btn-sm">Sign in</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container" id="profileRoot">
+  <!-- injected by script -->
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>© 2026 CampusConnect · Built by students, for students.</span>
+    <span>Privacy · Terms · Contact</span>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id') || CC_DATA.seniors[0].id;
+  const s = CC_DATA.seniors.find(x => x.id === id) || CC_DATA.seniors[0];
+  const relatedExp = CC_DATA.experiences.filter(e => e.seniorId === s.id);
+  const badgeClass = s.type === 'Placement' ? 'badge-placement' : 'badge-internship';
+
+  document.title = s.name + ' — CampusConnect';
+
+  document.getElementById('profileRoot').innerHTML = `
+    <div class="detail-head reveal in">
+      <div class="detail-avatar">${s.photo}</div>
+      <div style="flex:1; min-width:220px;">
+        <span class="eyebrow">${s.branch} · Batch ${s.batch}</span>
+        <h1 style="font-size:2rem; margin:8px 0;">${s.name}</h1>
+        <p style="color:var(--text-soft); margin:0 0 10px;">${s.company} — ${s.role} <span class="credential-badge ${badgeClass}" style="margin-left:8px;">${s.type}</span></p>
+        <div class="tag-row">${s.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="credential-package" style="font-size:1.3rem;">${s.package}</div>
+        <div class="credential-meta">CGPA ${s.cgpa}</div>
+        <div class="icon-links" style="margin-top:12px; justify-content:flex-end;">
+          <a href="${s.linkedin}" title="LinkedIn">in</a>
+          <a href="${s.github}" title="GitHub">gh</a>
+          <a href="${s.leetcode}" title="LeetCode">lc</a>
+          <a href="${s.portfolio}" title="Portfolio">pf</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div>
+        <div class="panel reveal">
+          <h3>Preparation strategy</h3>
+          <p>${s.strategy}</p>
+        </div>
+        <div class="panel reveal">
+          <h3>Advice for juniors</h3>
+          <p>${s.tips}</p>
+        </div>
+        ${relatedExp.map(e => `
+          <div class="panel reveal">
+            <h3>${e.company} interview experience</h3>
+            <p><strong style="color:var(--text)">Timeline:</strong> ${e.timeline} · <strong style="color:var(--text)">Difficulty:</strong> ${e.difficulty}</p>
+            <p><strong style="color:var(--text)">Online Assessment:</strong> ${e.oa}</p>
+            <p><strong style="color:var(--text)">Technical rounds:</strong> ${e.technical}</p>
+            <p><strong style="color:var(--text)">HR round:</strong> ${e.hr}</p>
+          </div>
+        `).join('')}
+      </div>
+      <div>
+        <div class="panel reveal">
+          <h3>Resources used</h3>
+          <ul class="chip-list">${s.resources.map(r => `<li class="tag">${r}</li>`).join('')}</ul>
+        </div>
+        <div class="panel reveal">
+          <h3>Resume</h3>
+          <p>Download ${s.name.split(' ')[0]}'s resume to see exactly how they presented their experience.</p>
+          <a href="#" class="btn btn-primary btn-block btn-sm">⬇ Download PDF</a>
+        </div>
+        <div class="panel reveal">
+          <h3>Bookmark this profile</h3>
+          <button class="btn btn-ghost btn-block btn-sm" onclick="ccToggleBookmark(this)">☆ Save</button>
+        </div>
+      </div>
+    </div>
+  `;
+  ccInitReveal();
+</script>
+</body>
+</html>

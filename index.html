@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusConnect — Learn from Seniors. Crack Your Dream Offer.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="dashboard">
+
+<nav class="topnav">
+  <div class="container">
+    <a href="index.html" class="brand"><span class="mark">CC</span>CampusConnect</a>
+    <div class="navlinks" id="navLinks">
+      <a href="index.html">Dashboard</a>
+      <a href="profiles.html">Seniors</a>
+      <a href="resumes.html">Resumes</a>
+      <a href="experiences.html">Experiences</a>
+      <a href="companies.html">Companies</a>
+      <a href="resources.html">Resources</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">☾</button>
+      <a href="auth.html" class="btn btn-primary btn-sm">Sign in</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container hero-inner">
+    <div>
+      <span class="eyebrow">Placement Preparation, By Seniors Who Cracked It</span>
+      <h1>Learn from seniors.<br>Crack your dream offer.</h1>
+      <p class="lead">Real interview experiences, resumes, and preparation strategies from students at your own college who've already been through it.</p>
+      <div class="hero-cta">
+        <a href="profiles.html" class="btn btn-primary">Browse senior profiles</a>
+        <a href="auth.html" class="btn btn-ghost">Join as a senior</a>
+      </div>
+    </div>
+    <div class="hero-stat-card">
+      <div class="stat-grid" id="heroStats"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="section container">
+    <div class="section-head">
+      <h2>Trending companies</h2>
+      <a href="companies.html" class="see-all">See all companies →</a>
+    </div>
+    <div class="card-grid mono" id="trendingCompanies"></div>
+  </section>
+
+  <section class="section container" style="border-top:1px solid var(--border);">
+    <div class="section-head">
+      <h2>Recent placements</h2>
+      <a href="profiles.html" class="see-all">See all seniors →</a>
+    </div>
+    <div class="card-grid" id="recentPlacements"></div>
+  </section>
+
+  <section class="section container" style="border-top:1px solid var(--border);">
+    <div class="section-head">
+      <h2>Latest resources</h2>
+      <a href="resources.html" class="see-all">See all resources →</a>
+    </div>
+    <div class="card-grid" id="latestResources"></div>
+  </section>
+
+  <section class="section container" style="border-top:1px solid var(--border);">
+    <div class="section-head"><h2>Top contributors</h2></div>
+    <table class="ledger">
+      <thead><tr><th>Student</th><th>Company</th><th>Contributions</th><th>Batch</th></tr></thead>
+      <tbody id="topContributors"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>© 2026 CampusConnect · Built by students, for students.</span>
+    <span>Privacy · Terms · Contact</span>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('heroStats').innerHTML = `
+    <div><div class="num">${CC_DATA.stats.placed}</div><div class="label">Students placed</div></div>
+    <div><div class="num">${CC_DATA.stats.companies}</div><div class="label">Companies hiring</div></div>
+    <div><div class="num">${CC_DATA.stats.avgPackage}</div><div class="label">Average package</div></div>
+    <div><div class="num">${CC_DATA.stats.topPackage}</div><div class="label">Top package</div></div>
+  `;
+
+  ccRenderWithSkeleton('trendingCompanies', 4, () =>
+    CC_DATA.companies.slice(0,4).map(c => `
+      <article class="credential reveal">
+        <div class="credential-top" style="padding-left:20px;">
+          <div class="avatar">${c.name.slice(0,2).toUpperCase()}</div>
+          <div>
+            <div class="credential-name">${c.name}</div>
+            <div class="credential-meta">${c.students} student${c.students>1?'s':''} placed</div>
+          </div>
+          <span class="credential-badge">${c.difficulty}</span>
+        </div>
+        <div class="credential-body">
+          <p style="margin:0; font-size:.85rem; color:var(--text-soft);">${c.focus}</p>
+        </div>
+        <div class="credential-foot">
+          <a href="companies.html" class="btn btn-ghost btn-sm">View company page</a>
+        </div>
+      </article>
+    `).join('')
+  );
+
+  ccRenderWithSkeleton('recentPlacements', 3, () =>
+    CC_DATA.seniors.slice(0,3).map(ccCredentialCard).join('')
+  );
+
+  ccRenderWithSkeleton('latestResources', 3, () =>
+    CC_DATA.resources.slice(0,3).map(ccResourceCard).join('')
+  );
+
+  document.getElementById('topContributors').innerHTML = CC_DATA.seniors
+    .slice().sort((a,b)=>b.resources.length-a.resources.length)
+    .slice(0,5).map(s => `
+      <tr>
+        <td>${s.name}</td>
+        <td>${s.company}</td>
+        <td class="mono">${s.resources.length} resources</td>
+        <td class="mono">${s.batch}</td>
+      </tr>
+    `).join('');
+</script>
+</body>
+</html>

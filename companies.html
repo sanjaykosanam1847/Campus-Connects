@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Companies — CampusConnect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="companies">
+
+<nav class="topnav">
+  <div class="container">
+    <a href="index.html" class="brand"><span class="mark">CC</span>CampusConnect</a>
+    <div class="navlinks" id="navLinks">
+      <a href="index.html">Dashboard</a>
+      <a href="profiles.html">Seniors</a>
+      <a href="resumes.html">Resumes</a>
+      <a href="experiences.html">Experiences</a>
+      <a href="companies.html">Companies</a>
+      <a href="resources.html">Resources</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">☾</button>
+      <a href="auth.html" class="btn btn-primary btn-sm">Sign in</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container section">
+  <span class="eyebrow">Company Pages</span>
+  <h1 style="margin:10px 0 22px; font-size:1.9rem;">Know what each company actually asks</h1>
+  <div class="card-grid" id="companyGrid"></div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>© 2026 CampusConnect · Built by students, for students.</span>
+    <span>Privacy · Terms · Contact</span>
+  </div>
+</footer>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('companyGrid').innerHTML = CC_DATA.companies.map(c => {
+    const alumni = CC_DATA.seniors.filter(s => s.company === c.name);
+    return `
+    <article class="credential reveal">
+      <span class="punch" aria-hidden="true"></span>
+      <div class="credential-top">
+        <div class="avatar">${c.name.slice(0,2).toUpperCase()}</div>
+        <div>
+          <div class="credential-name">${c.name}</div>
+          <div class="credential-meta">${c.students} student${c.students>1?'s':''} placed here</div>
+        </div>
+        <span class="credential-badge">${c.difficulty}</span>
+      </div>
+      <div class="credential-body">
+        <p style="margin:0; font-size:.85rem; color:var(--text-soft);"><strong style="color:var(--text)">Process:</strong> ${c.timeline}</p>
+        <p style="margin:0; font-size:.85rem; color:var(--text-soft);"><strong style="color:var(--text)">Focus areas:</strong> ${c.focus}</p>
+        <div class="tag-row">${alumni.map(a => `<span class="tag">${a.name.split(' ')[0]}</span>`).join('')}</div>
+      </div>
+      <div class="credential-foot">
+        <a href="experiences.html" class="btn btn-ghost btn-sm">Read experiences</a>
+        <a href="resumes.html" class="btn btn-ghost btn-sm">See resumes</a>
+      </div>
+    </article>`;
+  }).join('');
+  ccInitReveal();
+</script>
+</body>
+</html>

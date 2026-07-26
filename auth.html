@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — CampusConnect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="auth">
+
+<nav class="topnav">
+  <div class="container">
+    <a href="index.html" class="brand"><span class="mark">CC</span>CampusConnect</a>
+    <div class="navlinks" id="navLinks">
+      <a href="index.html">Dashboard</a>
+      <a href="profiles.html">Seniors</a>
+      <a href="resumes.html">Resumes</a>
+      <a href="experiences.html">Experiences</a>
+      <a href="companies.html">Companies</a>
+      <a href="resources.html">Resources</a>
+      <a href="admin.html">Admin</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">☾</button>
+      <button class="hamburger" id="hamburger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<main class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active" onclick="ccSwitchAuth('login')">Sign in</button>
+      <button id="tabRegister" onclick="ccSwitchAuth('register')">Register</button>
+    </div>
+
+    <form id="loginForm" onsubmit="return ccHandleAuth(event,'login')">
+      <div class="field">
+        <label for="loginEmail">College email</label>
+        <input type="email" id="loginEmail" placeholder="you@college.edu" required>
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required minlength="8">
+      </div>
+      <div class="form-error" id="loginError">Please use your official college email address.</div>
+      <button class="btn btn-primary btn-block" type="submit" style="margin-top:6px;">Sign in</button>
+      <p style="text-align:center; margin-top:14px; font-size:.82rem;"><a href="#" style="color:var(--gold);">Forgot password?</a></p>
+    </form>
+
+    <form id="registerForm" style="display:none;" onsubmit="return ccHandleAuth(event,'register')">
+      <div class="field">
+        <label for="regName">Full name</label>
+        <input type="text" id="regName" placeholder="Ananya Krishnan" required>
+      </div>
+      <div class="field">
+        <label for="regEmail">College email</label>
+        <input type="email" id="regEmail" placeholder="you@college.edu" required>
+        <div class="field-hint">Only official college email addresses are accepted.</div>
+      </div>
+      <div class="field">
+        <label for="regRole">I am a</label>
+        <select id="regRole">
+          <option>Student (Junior)</option>
+          <option>Senior (Placed / Interned)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="regPassword">Password</label>
+        <input type="password" id="regPassword" placeholder="At least 8 characters" required minlength="8">
+      </div>
+      <div class="form-error" id="registerError">Please use your official college email address.</div>
+      <button class="btn btn-primary btn-block" type="submit" style="margin-top:6px;">Create account</button>
+      <p style="text-align:center; margin-top:12px; font-size:.78rem; color:var(--text-soft);">You'll receive a verification email before you can post.</p>
+    </form>
+  </div>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const COLLEGE_DOMAIN = "college.edu"; // swap for the real institutional domain
+
+  function ccSwitchAuth(which){
+    document.getElementById('tabLogin').classList.toggle('active', which==='login');
+    document.getElementById('tabRegister').classList.toggle('active', which==='register');
+    document.getElementById('loginForm').style.display = which==='login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = which==='register' ? 'block' : 'none';
+  }
+
+  function ccIsCollegeEmail(email){
+    return email.toLowerCase().endsWith('@' + COLLEGE_DOMAIN);
+  }
+
+  function ccHandleAuth(evt, kind){
+    evt.preventDefault();
+    const emailInput = kind === 'login' ? document.getElementById('loginEmail') : document.getElementById('regEmail');
+    const errorBox = document.getElementById(kind === 'login' ? 'loginError' : 'registerError');
+    if(!ccIsCollegeEmail(emailInput.value)){
+      errorBox.classList.add('show');
+      emailInput.focus();
+      return false;
+    }
+    errorBox.classList.remove('show');
+    alert('This is a static frontend demo — hook this form up to POST /api/auth/' + kind + ' in the real build.');
+    return false;
+  }
+</script>
+</body>
+</html>
